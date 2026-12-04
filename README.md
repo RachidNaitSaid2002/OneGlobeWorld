@@ -19,6 +19,28 @@ After it is online, open `index.html` and change `content="assets/og.jpg"` to th
 ## Links to one country
 Every country has its own link: `https://your-domain/#morocco`, `#south-africa`, `#united-states` (lowercase, spaces become `-`). The page opens on that country with its card. Use these in comment replies.
 
+## Analytics (Google Analytics G-7X6M4Y9GQJ)
+Events the page sends:
+
+| Event | When | Parameters |
+|---|---|---|
+| `instagram_click` | A visitor taps "Comment … on Instagram" in a country card, or @oneglobe.world under the ranking | `link_location` (`card` / `ranking`), `country` |
+| `select_country` | A visitor opens a country | `country`, `source` (`globe` / `ranking` / `link`) |
+| `view_ranking` | "See the ranking" button on phones | `source` |
+
+In GA4, mark `instagram_click` as a key event (Admin > Events). To see `country` in reports, add it as a custom dimension (Admin > Custom definitions, event-scoped, parameter `country`); do the same for `link_location` and `source` if you want them.
+
+### Tracked links (UTM)
+Make a different link for each Day and each place, so GA shows which reel or story sent the visitors:
+
+```bash
+python3 tools/utm_link.py 10 bio
+python3 tools/utm_link.py 10 story Kenya
+python3 tools/utm_link.py 10 reply "United States"
+```
+
+The links keep `utm_source=ig&utm_medium=social` (same as the current bio link) and add `utm_campaign=dayN`, `utm_content=<place>`, `utm_term=<country>`. In GA: Acquisition > Traffic acquisition, then switch the table to "Session campaign" or "Session manual ad content".
+
 ## Files
 | Path | What it is |
 |---|---|

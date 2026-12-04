@@ -92,6 +92,12 @@ h1{font:600 clamp(30px,4vw,46px)/1.05 'Inter Tight',Inter,sans-serif;margin:10px
 .more{display:block;width:calc(100% - 20px);margin:8px 10px 0;height:46px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--sub);font:600 14px Inter;cursor:pointer}
 .more:hover,.more:focus-visible{background:#13203a;outline:none}
 .note{color:var(--mute);font-size:12px;padding:10px 20px 14px;border-top:1px solid var(--line)}
+.note a{color:var(--gold);font-weight:600;text-decoration:none}
+.note a:hover{text-decoration:underline}
+.card .ig{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;height:40px;border-radius:99px;background:var(--gold);color:#080D19;font:700 13px Inter;text-decoration:none}
+.card .ig:hover{filter:brightness(1.08)}
+.card .ig:focus-visible{outline:2px solid var(--rim);outline-offset:2px}
+.card .ig svg{width:16px;height:16px;flex:none}
 .go{display:none}
 .tog{display:none}
 @media(min-width:861px){
@@ -151,6 +157,7 @@ h1{font:600 clamp(30px,4vw,46px)/1.05 'Inter Tight',Inter,sans-serif;margin:10px
    <div class="st" id="ks"></div>
    <div class="big"><b id="kt">0</b><span id="kl">follower votes</span></div>
    <div class="days" id="kd"></div>
+   <a class="ig" id="kig" data-ig="card" href="https://www.instagram.com/oneglobe.world/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg><span id="kigt">Vote on Instagram</span></a>
   </section>
   <button class="go" id="go" type="button">See the ranking<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
  </main>
@@ -167,7 +174,7 @@ h1{font:600 clamp(30px,4vw,46px)/1.05 'Inter Tight',Inter,sans-serif;margin:10px
    </div>
   </div>
   <div class="list" id="list"></div>
-  <div class="note">One vote per follower per reel, the first country they name. Each day the 2 highest countries still underwater rise. Ties for 2nd place carry to the next day. @oneglobe.world</div>
+  <div class="note">One vote per follower per reel, the first country they name. Each day the 2 highest countries still underwater rise. Ties for 2nd place carry to the next day. <a data-ig="ranking" href="https://www.instagram.com/oneglobe.world/" target="_blank" rel="noopener">@oneglobe.world</a></div>
  </aside>
 </div>
 <script src="assets/three.min.js"></script>
@@ -176,6 +183,9 @@ h1{font:600 clamp(30px,4vw,46px)/1.05 'Inter Tight',Inter,sans-serif;margin:10px
 const $=s=>document.querySelector(s);
 const flag=iso=>iso&&iso.length===2?String.fromCodePoint(...[...iso.toUpperCase()].map(c=>127397+c.charCodeAt(0))):'🏳️';
 let DATA=null,GEO=null,BY={},sel=null,filter='under',ND=5,showAll=false;
+// Google Analytics events (no-op if the tag is blocked)
+const track=(e,p)=>{try{if(typeof gtag==='function')gtag('event',e,p||{})}catch(_){}};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-ig]');if(a)track('instagram_click',{link_location:a.dataset.ig,country:a.dataset.ig==='card'&&sel?sel:'none'})});
 const slug=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
 Promise.all([fetch('data/data.json').then(r=>r.json()),fetch('data/geo.json').then(r=>r.json())]).then(([d,g])=>{
@@ -215,6 +225,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 $('#list').addEventListener('click',e=>{if(e.target.id==='more'){showAll=true;renderList();return}const r=e.target.closest('.row');if(r)select(r.dataset.n,true)});
 $('#cx').addEventListener('click',()=>{select(null)});
 $('#tog').addEventListener('click',()=>{const a=$('.app'),c=a.classList.toggle('closed');$('#tog').setAttribute('aria-expanded',!c);$('#tog span').textContent=c?'Show ranking':'Hide ranking';const r=!c&&document.querySelector('.row.sel');if(r)r.scrollIntoView({block:'nearest'})});
+$('#go').addEventListener('click',()=>track('view_ranking',{source:'button'}));
 $('#go').addEventListener('click',()=>$('#ranking').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
 if(matchMedia('(pointer:coarse)').matches)document.querySelector('.hint').textContent='Drag to spin · pinch to zoom · tap a country';
 
@@ -228,6 +239,7 @@ function showCard(n){
  $('#kt').textContent=c.t;$('#kl').textContent=c.t===1?'follower vote':'follower votes';
  const m=Math.max(1,...c.d);$('#kd').style.setProperty('--n',c.d.length);
  $('#kd').innerHTML=c.d.map((v,i)=>`<div><em>${v}</em><i style="height:${Math.round(v/m*44)}px"></i>Day ${i+1}</div>`).join('');
+ $('#kigt').textContent=c.up?'Pick a build on Instagram':'Comment '+c.n+' on Instagram';
  $('#card').classList.add('on');
 }
 
@@ -298,12 +310,13 @@ function inPoly(r,x,y){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){co
 function pick(e){const b=cv.getBoundingClientRect();m.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(m,C);const h=ray.intersectObject(globe)[0];if(!h){select(null);return}
  const x=h.uv.x*360-180,y=h.uv.y*180-90;const f=GEO&&GEO.filter(f=>f.p.some((p,i)=>{const bb=f.bb[i];return x>=bb[0]&&x<=bb[2]&&y>=bb[1]&&y<=bb[3]&&inPoly(p[0],x,y)})).sort((a,b)=>a.ar-b.ar)[0];
  select(f&&BY[f.n]?f.n:null)}
-function select(n,fly){sel=n;paint();showCard(n);renderList();
+function select(n,fly,src){if(n&&n!==sel)track('select_country',{country:n,source:src||(fly?'ranking':'globe')});
+ sel=n;paint();showCard(n);renderList();
  try{history.replaceState(null,'',n?'#'+slug(n):location.pathname+location.search)}catch(e){}
  if(n){const f=GEO.find(g=>g.n===n);if(fly&&f){tLon=f.c[0];tLat=f.c[1];tDist=Math.min(tDist,2.6);auto=false}
   const r=document.querySelector('.row.sel');if(r&&!fly&&innerWidth>860&&!$('.app').classList.contains('closed'))r.scrollIntoView({block:'nearest'});
   if(fly&&innerWidth<=860)cv.scrollIntoView({behavior:'smooth',block:'start'})}}
-function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const c=DATA.countries.find(c=>slug(c.n)===h);if(c){if(c.up&&filter==='under'){filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'))}showAll=true;select(c.n,true)}}
+function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const c=DATA.countries.find(c=>slug(c.n)===h);if(c){if(c.up&&filter==='under'){filter='all';document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'))}showAll=true;select(c.n,true,'link')}}
 addEventListener('hashchange',()=>DATA&&fromHash());
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // view offset: portrait lifts the globe a little; on desktop the globe sits in the screen centre
