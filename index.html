@@ -59,7 +59,7 @@ h1{font:600 clamp(30px,4vw,46px)/1.05 'Inter Tight',Inter,sans-serif;margin:10px
 .card .big b{font:300 52px/1 'Inter Tight',sans-serif;color:var(--gold)}
 .card .big span{color:var(--mute);font-size:14px}
 .days{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:6px;margin-top:14px;align-items:end;height:74px}
-.days div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mute)}
+.days div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mute);white-space:nowrap}
 .days i{display:block;width:100%;background:linear-gradient(#F2B94B,#c8902c);border-radius:4px 4px 1px 1px;min-height:2px;margin-bottom:4px}
 .days em{font-style:normal;color:var(--sub);font-size:12px}
 .side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100vh}
@@ -94,7 +94,7 @@ h1{font:600 clamp(30px,4vw,46px)/1.05 'Inter Tight',Inter,sans-serif;margin:10px
 .note{color:var(--mute);font-size:12px;padding:10px 20px 14px;border-top:1px solid var(--line)}
 .note a{color:var(--gold);font-weight:600;text-decoration:none}
 .note a:hover{text-decoration:underline}
-.card .ig{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;height:40px;border-radius:99px;background:var(--gold);color:#080D19;font:700 13px Inter;text-decoration:none}
+.card .ig{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;height:40px;border-radius:99px;background:var(--gold);color:#080D19;font:700 13px Inter;text-decoration:none}
 .card .ig:hover{filter:brightness(1.08)}
 .card .ig:focus-visible{outline:2px solid var(--rim);outline-offset:2px}
 .card .ig svg{width:16px;height:16px;flex:none}
@@ -238,7 +238,8 @@ function showCard(n){
  else{const same=DATA.countries.filter(x=>!x.up&&x.t===c.t).length;ks.className='st';ks.textContent=c.t?('Still underwater · #'+c.rk+(same>1?(c.rk===1?' (tied for the lead)':' (tied)'):'')):'Still underwater · no follower votes yet'}
  $('#kt').textContent=c.t;$('#kl').textContent=c.t===1?'follower vote':'follower votes';
  const m=Math.max(1,...c.d);$('#kd').style.setProperty('--n',c.d.length);
- $('#kd').innerHTML=c.d.map((v,i)=>`<div><em>${v}</em><i style="height:${Math.round(v/m*44)}px"></i>Day ${i+1}</div>`).join('');
+ const lab=c.d.length>7?'D':'Day ';
+ $('#kd').innerHTML=c.d.map((v,i)=>`<div><em>${v}</em><i style="height:${Math.round(v/m*44)}px"></i>${lab}${i+1}</div>`).join('');
  $('#kigt').textContent=c.up?'Pick a build on Instagram':'Comment '+c.n+' on Instagram';
  $('#card').classList.add('on');
 }
